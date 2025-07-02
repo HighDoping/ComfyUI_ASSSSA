@@ -243,7 +243,7 @@ class VideoTranscodingNode:
                 "ffmpeg",
                 "-y",
                 "-i",
-                video_path,
+                f'"{video_path}"',
             ]
 
             if settings["codec"] != "copy":
@@ -270,12 +270,12 @@ class VideoTranscodingNode:
             if settings["additional_params"]:
                 cmd += settings["additional_params"].split()
 
-            cmd.append(output_path)
+            cmd.append(f'"{output_path}"')
 
             full_cmd = " ".join(cmd)
             logging.info(f"Running command: {full_cmd}")
             process = subprocess.run(
-                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                full_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,shell=True
             )
 
             if process.returncode != 0:
@@ -336,12 +336,13 @@ class SubtitleExtractionNode:
             "stream=index,codec_name,codec_type,codec_tag_string",
             "-of",
             "default=noprint_wrappers=1",
-            video_path,
+            f'"{video_path}"',
         ]
         try:
-            logging.info(f"Running command: {check_cmd}")
+            full_cmd = " ".join(check_cmd)
+            logging.info(f"Running command: {full_cmd}")
             process = subprocess.run(
-                check_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                full_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,shell=True
             )
             if process.returncode != 0:
                 logging.error(f"FFprobe error: {process.stderr}")
@@ -368,17 +369,17 @@ class SubtitleExtractionNode:
             "ffmpeg",
             "-y",
             "-i",
-            video_path,
+            f'"{video_path}"',
             "-map",
             f"0:s:{stream}",  # Map the first subtitle stream
-            f"{output_path}",
+            f'"{output_path}"',
         ]
         try:
 
             full_cmd = " ".join(cmd)
             logging.info(f"Running command: {full_cmd}")
             process = subprocess.run(
-                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                full_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,shell=True
             )
             if process.returncode != 0:
                 logging.error(f"FFmpeg error: {process.stderr}")
@@ -481,9 +482,9 @@ class SubtitleEmbeddingNode:
                 "ffmpeg",
                 "-y",
                 "-i",
-                video_path,
+                f'"{video_path}"',
                 "-i",
-                subtitle_path,
+                f'"{subtitle_path}"',
             ]
 
             if settings["codec"] != "copy":
@@ -509,7 +510,7 @@ class SubtitleEmbeddingNode:
             if settings["additional_params"]:
                 cmd += settings["additional_params"].split()
 
-            cmd.append(output_path)
+            cmd.append(f'"{output_path}"')
 
         elif embed_method == "hard":
             subtitle_path = subtitle_path.replace("\\", "/")
@@ -519,7 +520,7 @@ class SubtitleEmbeddingNode:
                 "ffmpeg",
                 "-y",
                 "-i",
-                video_path,
+                f'"{video_path}"',
                 "-vf",
                 f"subtitles='{subtitle_path}'",
             ]
@@ -540,13 +541,14 @@ class SubtitleEmbeddingNode:
                 if settings["audio_bitrate"] != "source":
                     cmd += ["-b:a", settings["audio_bitrate"]]
 
-            cmd.append(output_path)
+            cmd.append(f'"{output_path}"')
 
         try:
             full_cmd = " ".join(cmd)
             logging.info(f"Running command: {full_cmd}")
+
             process = subprocess.run(
-                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                full_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,shell=True
             )
 
             if process.returncode != 0:
